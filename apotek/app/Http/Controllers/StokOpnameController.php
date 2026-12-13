@@ -258,7 +258,7 @@ class StokOpnameController extends Controller
         $tglmulai = $request->tglmulai;
         $tglakhir = $request->tglakhir;
         $barang = M_barang::with('get_kategori')
-            ->select('barang.*', 'stokopname.tanggal', 'stoklokasi.namalokasi', 'stokopname.stoksistem', 'stokopname.stokfisik', 'stokopname.selisih', 'stokopname.keterangan')
+            ->select('barang.*', 'stokopname.tanggal', 'stoklokasi.namalokasi', 'stokopname.stoksistem', 'stokopname.stokfisik', 'stokopname.selisih', 'stokopname.keterangan', 'stokopname.email')
             ->join('stokopname', 'stokopname.kdbarang', '=', 'barang.kdbarang')
             ->join('stoklokasi', 'stoklokasi.idlokasi', '=', 'stokopname.idlokasi')
             ->where('barang.kdpst', Session::get('globalkdpst'))

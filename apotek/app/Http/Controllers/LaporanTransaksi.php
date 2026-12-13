@@ -10,6 +10,7 @@ use App\Models\M_golongan;
 use App\Models\M_pembelian;
 use App\Models\M_penjualan;
 use App\Models\M_returdetailpenjualan;
+use App\Models\M_stoklokasi;
 use DB;
 use Illuminate\Http\Request;
 
@@ -577,26 +578,61 @@ class LaporanTransaksi extends Controller
     public function rptpersediaan()
     {
         $golongan = M_golongan::get();
-        return view('laporantransaksi.rptpersediaan')->with(['golongan' => $golongan]);
+        $idlokasi = M_stoklokasi::get();
+        return view('laporantransaksi.rptpersediaan')->with(['golongan' => $golongan, 'idlokasi' => $idlokasi]);
     }
     public function laporanpersediaan(Request $request)
     {
         $tglmulai = $request->tglmulai;
         $tglakhir = $request->tglakhir;
+        $idlokasi = $request->idlokasi;
+
         if ($request->kriteria == "golongan") {
-            if ($request->idgolongan == "all") {
-                $datastok = M_barang::select('*', 'golongan.namagolongan')
-                    ->join('golongan', 'barang.idgolongan', '=', 'golongan.idgolongan')
-                    ->orderBy('namagolongan', 'asc')
-                    ->get();
-            } else {
-                $datastok = M_barang::select('*', 'golongan.namagolongan')
-                    ->join('golongan', 'barang.idgolongan', '=', 'golongan.idgolongan')
-                    ->where('barang.idgolongan', $request->idgolongan)
-                    ->orderBy('namabarang', 'asc')
-                    ->get();
+
+            $query = M_barang::select(
+                'barang.*',
+                'golongan.namagolongan',
+                DB::raw('COALESCE(stok_total.total_stok, 0) as total_stok')
+            )
+                ->join('golongan', 'barang.idgolongan', '=', 'golongan.idgolongan')
+                ->leftJoinSub(
+                    DB::table('stok')
+                        ->select(
+                            'kdbarang',
+                            DB::raw('SUM(stok) as total_stok')
+                        )
+                        ->when($idlokasi != "all", function ($q) use ($idlokasi) {
+                            $q->where('idlokasi', $idlokasi);
+                        })
+                        ->groupBy('kdbarang'),
+                    'stok_total',
+                    'barang.kdbarang',
+                    '=',
+                    'stok_total.kdbarang'
+                )
+                ->where('barang.f_status', 'AKTIF');
+
+            // Filter golongan
+            if ($request->idgolongan != "all") {
+                $query->where('barang.idgolongan', $request->idgolongan);
             }
-            return view('laporantransaksi.laporanpersediaanpergolongan')->with(['datastok' => $datastok, 'tglmulai' => $tglmulai, 'tglakhir' => $tglakhir]);
+
+            $datastok = $query
+                ->orderBy('golongan.namagolongan', 'asc')
+                ->orderBy('barang.namabarang', 'asc')
+                ->get();
+            if ($request->idlokasi == "all") {
+                $idlokasi = "Semua Lokasi";
+            } else {
+                $idlokasi = M_stoklokasi::where('idlokasi', $request->idlokasi)->first()->namalokasi;
+            }
+            return view('laporantransaksi.laporanpersediaanpergolongan')
+                ->with([
+                    'datastok' => $datastok,
+                    'tglmulai' => $tglmulai,
+                    'tglakhir' => $tglakhir,
+                    'idlokasi' => $idlokasi
+                ]);
         }
     }
     public function rptrekappenjualan()

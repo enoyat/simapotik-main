@@ -33,7 +33,7 @@
                                     <label for="">Periode Laporan Mulai</label>
                                     <input type="date" name="tglmulai" id="inputTglmulai" value=""
                                         required="required" title=""> s/d <input type="date" name="tglakhir"
-                                        id="inputTglmulai" value="" required="required" title="">
+                                        id="inputTglakhir" value="" required="required" title="">
 
                                 </div>
                                 <div class="form-group">
@@ -59,8 +59,18 @@
 
                                 </div>
                                 <div class="form-group">
+                                    <label for="">Lokasi </label>
+                                    <Select name="idlokasi" id="idlokasi" class="form-control">
+                                        <option value="all">Semua</option>
+                                        @foreach ($idlokasi as $itemlokasi)
+                                            <option value="{{ $itemlokasi->idlokasi }}">
+                                                {{ $itemlokasi->namalokasi }}</option>
+                                        @endforeach
+                                    </Select>
+                                </div>
+                                <div class="form-group">
                                     <button type="submit" class="btn btn-primary"
-                                    onclick="return confirm('Cetak Laporan Ini ?')">Cetak</button>
+                                        onclick="return confirm('Cetak Laporan Ini ?')">Cetak</button>
 
                                 </div>
 
@@ -80,10 +90,9 @@
         });
         $("#kriteria").change(function() {
             var pilihan = $("#kriteria").val();
-            if(pilihan=="golongan") {
+            if (pilihan == "golongan") {
                 $("#golongan").show();
-            }
-            else {
+            } else {
                 $("#golongan").hide();
             };
         });

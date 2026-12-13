@@ -76,7 +76,41 @@ Public Class FormKelontong
                     qty = txtqty.Text
                     jumlah = xharga * qty
                     total = jumlah
-                    Dim row As String() = New String() {xkdbarang, xnamabarang, xharga, qty, xsatuan, jumlah, "0", "0", total, golongan}
+
+
+                    ' Cek apakah barang sudah ada di grid
+                    For Each dgvRow As DataGridViewRow In DataGridView1.Rows
+
+                        If Not dgvRow.IsNewRow AndAlso
+       dgvRow.Cells(0).Value IsNot Nothing AndAlso
+       dgvRow.Cells(0).Value.ToString() = xkdbarang Then
+
+                            MsgBox("Barang sudah ada di daftar!" & vbCrLf &
+               "Nama Barang: " & xnamabarang,
+               vbInformation, "Informasi")
+
+                            ' Fokus ke baris barang yang sudah ada
+                            DataGridView1.ClearSelection()
+                            DataGridView1.CurrentCell = dgvRow.Cells(0)
+                            dgvRow.Selected = True
+
+                            DataGridView1.FirstDisplayedScrollingRowIndex = dgvRow.Index
+
+                            txtkdbarang.Text = ""
+                            txtqty.Text = "1"
+                            txtkdbarang.Select()
+
+                            Exit Sub
+                        End If
+
+                    Next
+
+                    ' Jika belum ada, tambahkan barang
+                    Dim row As String() = New String() {
+    xkdbarang, xnamabarang, xharga, qty,
+    xsatuan, jumlah, "0", "0", total, golongan
+}
+
                     DataGridView1.Rows.Add(row)
                 Else
                     MsgBox("Data tidak ditemukan", vbOK, "Informasi")

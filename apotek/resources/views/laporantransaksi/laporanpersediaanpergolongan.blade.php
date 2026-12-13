@@ -68,7 +68,7 @@
         echo '<td align=right>' . number_format($data->hna * $data->total_stok) . '</td>';
     
         echo '</tr>';
-        $total = $total + $data->hna * $data->stok;
+        $total = $total + $data->hna * $data->total_stok;
     
         $i++;
     

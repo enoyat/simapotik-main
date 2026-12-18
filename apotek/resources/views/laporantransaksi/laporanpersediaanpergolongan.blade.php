@@ -38,6 +38,9 @@
         <th width="50">
             <p>Nominal</p>
         </th>
+        <th width="50">
+            <p>Jumlah</p>
+        </th>
     </tr>
 
     <?php
@@ -67,8 +70,10 @@
         echo '<td  align=center>' . $data->total_stok . '</td>';
         echo '<td align=right>' . number_format($data->hna * $data->total_stok) . '</td>';
     
+        $jml = $data->hna * $data->total_stok;
+        echo '<td align=right>' . $jml . '</td>';
         echo '</tr>';
-        $total = $total + $data->hna * $data->total_stok;
+        $total = $total + $jml;
     
         $i++;
     
@@ -78,6 +83,7 @@
     <tr>
         <td colspan="7" align="right">Total</td>
         <td align="right">{{ number_format($total) }}</td>
+        <td align="right">{{ $total }}</td>
     </tr>
 
 
